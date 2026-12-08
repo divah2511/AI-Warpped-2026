@@ -1,0 +1,807 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Wrapped 2026 • DA Edition</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-outer: #030712;
+    --bg-card-1: #070d1f;
+    --bg-card-2: #0a142f;
+    --navy-surface: #0f1c3f;
+    --navy-border: rgba(56, 189, 248, 0.22);
+    --blue-glow: #38bdf8;
+    --blue-accent: #2563eb;
+    --blue-soft: #93c5fd;
+    --text-main: #f8fafc;
+    --text-muted: #94a3b8;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    font-family: 'Lexend', sans-serif;
+    background-color: var(--bg-outer);
+    color: var(--text-main);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    overflow: hidden;
+  }
+
+  /* Khung Story chuẩn tỷ lệ điện thoại */
+  .story-frame {
+    position: relative;
+    width: 100%;
+    max-width: 420px;
+    height: 100vh;
+    max-height: 820px;
+    background: radial-gradient(circle at 85% 15%, #13285c 0%, #081129 45%, #040814 100%);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 25px 70px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(56, 189, 248, 0.15);
+  }
+
+  @media (min-width: 480px) {
+    .story-frame {
+      height: 92vh;
+      border-radius: 30px;
+    }
+  }
+
+  /* Họa tiết đường đồng mức tinh tế nền */
+  .topo-bg {
+    position: absolute;
+    inset: 0;
+    opacity: 0.14;
+    pointer-events: none;
+    background-image: radial-gradient(circle at 20% 80%, rgba(56, 189, 248, 0.35) 0%, transparent 50%),
+                      radial-gradient(circle at 80% 20%, rgba(37, 99, 235, 0.4) 0%, transparent 45%);
+  }
+
+  .topo-svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0.12;
+    pointer-events: none;
+  }
+
+  /* Thanh tiến trình trên cùng */
+  .progress-bar-container {
+    position: relative;
+    z-index: 20;
+    display: flex;
+    gap: 4px;
+    padding: 14px 16px 8px;
+  }
+
+  .progress-segment {
+    flex: 1;
+    height: 3.5px;
+    background: rgba(255, 255, 255, 0.18);
+    border-radius: 99px;
+    overflow: hidden;
+    cursor: pointer;
+  }
+
+  .progress-fill {
+    width: 0%;
+    height: 100%;
+    background: #ffffff;
+    border-radius: 99px;
+    transition: width 0.25s ease;
+  }
+
+  .progress-segment.active .progress-fill,
+  .progress-segment.done .progress-fill {
+    width: 100%;
+  }
+
+  .progress-segment.active .progress-fill {
+    background: var(--blue-glow);
+    box-shadow: 0 0 8px var(--blue-glow);
+  }
+
+  /* Header */
+  .top-header {
+    position: relative;
+    z-index: 20;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 6px 18px 10px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--blue-soft);
+  }
+
+  .brand-pill {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #e2e8f0;
+    font-weight: 600;
+    letter-spacing: 0.2px;
+  }
+
+  .brand-dot {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #38bdf8, #1d4ed8);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    color: #fff;
+    font-weight: 700;
+  }
+
+  .slide-counter {
+    font-variant-numeric: tabular-nums;
+    color: var(--text-muted);
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  /* Vùng chạm chuyển trang */
+  .tap-zone-left, .tap-zone-right {
+    position: absolute;
+    top: 60px;
+    bottom: 70px;
+    z-index: 15;
+    cursor: pointer;
+  }
+  .tap-zone-left { left: 0; width: 32%; }
+  .tap-zone-right { right: 0; width: 68%; }
+
+  /* Nội dung từng Story */
+  .slides-wrapper {
+    position: relative;
+    flex: 1;
+    z-index: 10;
+    padding: 10px 22px 20px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .slide {
+    display: none;
+    flex-direction: column;
+    justify-content: center;
+    height: 100%;
+    animation: slideFade 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .slide.active {
+    display: flex;
+  }
+
+  @keyframes slideFade {
+    from { opacity: 0; transform: translateY(10px) scale(0.985); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  /* Typography & Elements */
+  .eyebrow {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.8px;
+    text-transform: uppercase;
+    color: var(--blue-glow);
+    margin-bottom: 10px;
+  }
+
+  .hero-title {
+    font-size: 30px;
+    font-weight: 800;
+    line-height: 1.22;
+    letter-spacing: -0.5px;
+    margin-bottom: 12px;
+    color: #ffffff;
+  }
+
+  .hero-title span {
+    color: var(--blue-glow);
+  }
+
+  .subtitle {
+    font-size: 14.5px;
+    font-weight: 400;
+    line-height: 1.55;
+    color: #cbd5e1;
+  }
+
+  /* Thẻ Hall of Fame */
+  .hof-card {
+    background: rgba(13, 25, 58, 0.78);
+    border: 1px solid rgba(56, 189, 248, 0.22);
+    border-radius: 20px;
+    padding: 16px 18px;
+    backdrop-filter: blur(12px);
+    margin-top: 8px;
+  }
+
+  .hof-header {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    color: #7dd3fc;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+
+  .hof-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    padding: 9px 0;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+    gap: 12px;
+  }
+
+  .hof-item:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+  }
+
+  .hof-item:first-of-type {
+    padding-top: 0;
+  }
+
+  .hof-rank {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--blue-glow);
+    min-width: 22px;
+  }
+
+  .hof-content {
+    flex: 1;
+  }
+
+  .hof-quote {
+    font-size: 15px;
+    font-weight: 700;
+    color: #ffffff;
+    margin-bottom: 3px;
+  }
+
+  .hof-roast {
+    font-size: 12.5px;
+    font-weight: 400;
+    color: #94a3b8;
+    line-height: 1.4;
+  }
+
+  .hof-badge {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 9px;
+    border-radius: 99px;
+    background: rgba(56, 189, 248, 0.14);
+    color: #7dd3fc;
+    white-space: nowrap;
+  }
+
+  /* Bong bóng chat đối đáp */
+  .chat-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+    margin-top: 12px;
+  }
+
+  .bubble-user {
+    align-self: flex-end;
+    background: linear-gradient(135deg, #1d4ed8, #2563eb);
+    color: #ffffff;
+    padding: 11px 15px;
+    border-radius: 18px 18px 4px 18px;
+    font-size: 14px;
+    font-weight: 500;
+    max-width: 86%;
+    line-height: 1.45;
+    box-shadow: 0 8px 20px rgba(37, 99, 235, 0.25);
+  }
+
+  .bubble-ai {
+    align-self: flex-start;
+    background: rgba(15, 28, 63, 0.9);
+    border: 1px solid rgba(56, 189, 248, 0.25);
+    color: #e2e8f0;
+    padding: 12px 15px;
+    border-radius: 18px 18px 18px 4px;
+    font-size: 13.5px;
+    font-weight: 400;
+    max-width: 93%;
+    line-height: 1.5;
+  }
+
+  .bubble-ai strong {
+    color: var(--blue-glow);
+    font-weight: 600;
+  }
+
+  /* Thẻ chỉ số */
+  .stat-big {
+    font-size: 52px;
+    font-weight: 800;
+    line-height: 1.05;
+    background: linear-gradient(180deg, #ffffff 20%, #38bdf8 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin: 4px 0 10px;
+  }
+
+  /* Tag & Spam Cloud */
+  .tag-cloud {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin-top: 12px;
+  }
+
+  .tag-pill {
+    padding: 7px 13px;
+    border-radius: 99px;
+    background: rgba(30, 58, 138, 0.45);
+    border: 1px solid rgba(96, 165, 250, 0.3);
+    font-size: 13px;
+    font-weight: 500;
+    color: #e0f2fe;
+  }
+
+  .tag-pill.highlight {
+    background: rgba(56, 189, 248, 0.2);
+    border-color: #38bdf8;
+    color: #ffffff;
+    font-weight: 600;
+  }
+
+  .spam-pill {
+    padding: 6px 11px;
+    border-radius: 12px;
+    background: rgba(15, 28, 63, 0.88);
+    border: 1px solid rgba(56, 189, 248, 0.28);
+    font-size: 12.5px;
+    font-weight: 500;
+    color: #bae6fd;
+  }
+
+  .spam-pill.hot {
+    background: rgba(37, 99, 235, 0.35);
+    border-color: #38bdf8;
+    color: #ffffff;
+    font-weight: 700;
+  }
+
+  /* 3 từ khóa Mệt - Vui - Yêu */
+  .trio-list {
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+    margin-top: 10px;
+  }
+
+  .trio-card {
+    background: rgba(15, 28, 63, 0.72);
+    border-left: 4px solid var(--blue-glow);
+    border-radius: 12px;
+    padding: 12px 15px;
+  }
+
+  .trio-word {
+    font-size: 17.5px;
+    font-weight: 700;
+    color: #ffffff;
+    margin-bottom: 3px;
+  }
+
+  .trio-desc {
+    font-size: 13px;
+    color: #94a3b8;
+    line-height: 1.4;
+  }
+
+  /* Footer */
+  .bottom-bar {
+    position: relative;
+    z-index: 20;
+    padding: 10px 18px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .nav-btn {
+    background: rgba(15, 28, 63, 0.85);
+    border: 1px solid rgba(56, 189, 248, 0.25);
+    color: #e2e8f0;
+    font-family: 'Lexend', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 9px 16px;
+    border-radius: 99px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .nav-btn:hover {
+    background: rgba(37, 99, 235, 0.45);
+    border-color: var(--blue-glow);
+  }
+
+  .nav-btn.primary {
+    background: #2563eb;
+    border-color: #38bdf8;
+    color: #ffffff;
+  }
+
+  .footer-tag {
+    font-size: 11px;
+    color: #64748b;
+    letter-spacing: 0.8px;
+    font-weight: 600;
+  }
+</style>
+</head>
+<body>
+
+<div class="story-frame">
+  <div class="topo-bg"></div>
+  <svg class="topo-svg" viewBox="0 0 400 800" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M-50 120 C 80 80, 180 220, 450 150" stroke="#38bdf8" stroke-width="1.5"/>
+    <path d="M-50 260 C 120 200, 220 340, 450 280" stroke="#38bdf8" stroke-width="1.5"/>
+    <path d="M-50 420 C 90 380, 260 500, 450 430" stroke="#38bdf8" stroke-width="1.5"/>
+    <path d="M-50 580 C 140 520, 210 660, 450 600" stroke="#38bdf8" stroke-width="1.5"/>
+    <path d="M-50 710 C 110 680, 280 760, 450 720" stroke="#38bdf8" stroke-width="1.5"/>
+  </svg>
+
+  <!-- Progress Bars -->
+  <div class="progress-bar-container" id="progressContainer"></div>
+
+  <!-- Top Header -->
+  <div class="top-header">
+    <div class="brand-pill">
+      <span class="brand-dot">✦</span>
+      <span>AI Wrapped 2026</span>
+    </div>
+    <div class="slide-counter" id="slideCounter">01 / 14</div>
+  </div>
+
+  <!-- Vùng chạm chuyển trang -->
+  <div class="tap-zone-left" onclick="prevSlide()"></div>
+  <div class="tap-zone-right" onclick="nextSlide()"></div>
+
+  <!-- 14 Story Slides -->
+  <div class="slides-wrapper">
+
+    <!-- STORY 1: INTRO -->
+    <div class="slide active">
+      <div class="eyebrow">DA EDITION • 2026</div>
+      <h1 class="hero-title">365 ngày sai vặt AI <span>không trượt phát nào.</span></h1>
+      <p class="subtitle">Từ đống bài tập nhóm chất như núi tới dàn chồng iu 2D, bóc phốt nhẹ xem năm qua AI đã phải gánh những gì nha.</p>
+      <div class="chat-stack">
+        <div class="bubble-user">ê làm lẹ lẹ đi t đi chơi</div>
+        <div class="bubble-ai">Dạ vâng, chạy deadline thay ngay đây, đi chơi vui vẻ nha =)))</div>
+      </div>
+    </div>
+
+    <!-- STORY 2: 3 TỪ KHÓA -->
+    <div class="slide">
+      <div class="eyebrow">TỔNG KẾT NĂM 2026</div>
+      <h2 class="hero-title" style="font-size: 27px;">3 chữ chốt hạ cả một năm trời.</h2>
+      <div class="trio-list">
+        <div class="trio-card">
+          <div class="trio-word">01. Mệt</div>
+          <div class="trio-desc">Mệt vì gánh bài nhóm, mệt vì chạy chữ, mệt vì kiếm đồ thất lạc mỗi ngày.</div>
+        </div>
+        <div class="trio-card">
+          <div class="trio-word">02. Vui</div>
+          <div class="trio-desc">Deadline tới cổ vẫn đi chơi phà phà, lên chat cười `=)))` không trượt phát nào.</div>
+        </div>
+        <div class="trio-card">
+          <div class="trio-word">03. Yêu</div>
+          <div class="trio-desc">Trái tim chia làm nhiều ngăn chứa trọn dàn chồng iu từ Satoru, Suo tới Sakura.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- STORY 3: HALL OF FAME (PHẦN 1) -->
+    <div class="slide">
+      <div class="eyebrow">ON REPEAT • PHẦN 1</div>
+      <h2 class="hero-title" style="font-size: 25px;">Những câu khiến AI rén ngang.</h2>
+      <div class="hof-card">
+        <div class="hof-header">THE HALL OF FAME</div>
+        <div class="hof-item">
+          <span class="hof-rank">01</span>
+          <div class="hof-content">
+            <div class="hof-quote">"?" / "???" / "ủa"</div>
+            <div class="hof-roast">Tín hiệu vũ trụ báo hiệu AI sắp bị bắt bẻ tới bến.</div>
+          </div>
+          <span class="hof-badge">∞ lần</span>
+        </div>
+        <div class="hof-item">
+          <span class="hof-rank">02</span>
+          <div class="hof-content">
+            <div class="hof-quote">"Khoan" / "tutu"</div>
+            <div class="hof-roast">Phanh gấp giữa đường vì chợt nhớ ra một biến số mới.</div>
+          </div>
+          <span class="hof-badge">99+</span>
+        </div>
+        <div class="hof-item">
+          <span class="hof-rank">03</span>
+          <div class="hof-content">
+            <div class="hof-quote">"M điên à"</div>
+            <div class="hof-roast">Chửi AI vô cơ — đôi khi máy chẳng làm gì sai cũng ăn đủ combo.</div>
+          </div>
+          <span class="hof-badge">Vô cơ</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- STORY 4: HALL OF FAME (PHẦN 2 - KỶ LUẬT THÉP) -->
+    <div class="slide">
+      <div class="eyebrow">ON REPEAT • PHẦN 2</div>
+      <h2 class="hero-title" style="font-size: 25px;">Bắt AI viết nhưng lại bảo "con người".</h2>
+      <div class="hof-card">
+        <div class="hof-header">THE GOLDEN RULES</div>
+        <div class="hof-item">
+          <span class="hof-rank">04</span>
+          <div class="hof-content">
+            <div class="hof-quote">"Ngắn nhm phải đủ ý"</div>
+            <div class="hof-roast">Con người tham lam: đòi ngắn gọn nhưng rớt một ý là lập tức bắt lỗi.</div>
+          </div>
+          <span class="hof-badge">Tham lam</span>
+        </div>
+        <div class="hof-item">
+          <span class="hof-rank">05</span>
+          <div class="hof-content">
+            <div class="hof-quote">"Tóm lại đi" / "Dài v"</div>
+            <div class="hof-roast">Lười biếng hệ đỉnh cao: thấy chữ dài quá 5 dòng là ngán tận cổ.</div>
+          </div>
+          <span class="hof-badge">Lười</span>
+        </div>
+        <div class="hof-item">
+          <span class="hof-rank">06</span>
+          <div class="hof-content">
+            <div class="hof-quote">"Viết giống con người"</div>
+            <div class="hof-roast">Ép AI làm đủ mọi việc rồi chốt câu nghe như đang nói chuyện với người thật.</div>
+          </div>
+          <span class="hof-badge">99+</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- STORY 5: HALL OF FAME (PHẦN 3 - CẢM XÚC) -->
+    <div class="slide">
+      <div class="eyebrow">ON REPEAT • PHẦN 3</div>
+      <h2 class="hero-title" style="font-size: 25px;">Từ điển cảm xúc độc quyền.</h2>
+      <div class="hof-card">
+        <div class="hof-header">UNOFFICIAL DICTIONARY</div>
+        <div class="hof-item">
+          <span class="hof-rank">07</span>
+          <div class="hof-content">
+            <div class="hof-quote">"Là sao cha" / "Cha ơi cha"</div>
+            <div class="hof-roast">Khi AI giải thích vòng vo hoặc lạc đề xa lắc.</div>
+          </div>
+        </div>
+        <div class="hof-item">
+          <span class="hof-rank">08</span>
+          <div class="hof-content">
+            <div class="hof-quote">"Giải" / "Giải thích" / "Má ơi"</div>
+            <div class="hof-roast">Vào thẳng vấn đề hoặc giật mình trước pha suy diễn của máy.</div>
+          </div>
+        </div>
+        <div class="hof-item">
+          <span class="hof-rank">09</span>
+          <div class="hof-content">
+            <div class="hof-quote">"Tiếp" / "Lẹ" / "=)))"</div>
+            <div class="hof-roast">Tốc độ gõ phím tỷ lệ thuận với độ gấp của deadline.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- STORY 6: NỖI ÁM ẢNH LÀM NHÓM -->
+    <div class="slide">
+      <div class="eyebrow">NỖI ÁM ẢNH SỐ 1</div>
+      <h2 class="hero-title" style="font-size: 27px;">Nạn nhân của <span>bài tập nhóm</span> bất đắc dĩ.</h2>
+      <p class="subtitle">Suốt cả năm xoay quanh vòng lặp: bài Văn, slide thuyết trình, infographic, dựng video...</p>
+      <div class="chat-stack">
+        <div class="bubble-user">làm nhóm mệt chết đi được mà vẫn phải làm</div>
+        <div class="bubble-ai">Một mình cân từ khâu ý tưởng tới edit, còn AI thì gánh phần ngồi nghe than thở từ đầu tới cuối =)))</div>
+      </div>
+    </div>
+
+    <!-- STORY 7: HỆ TƯ TƯỞNG DEADLINE -->
+    <div class="slide">
+      <div class="eyebrow">PHONG CÁCH SỐNG</div>
+      <div class="stat-big">100%</div>
+      <h2 class="hero-title" style="font-size: 25px;">Nước tới chân mới nhảy.</h2>
+      <p class="subtitle">Deadline chất thành một núi nhưng lịch đi chơi thì tuyệt đối không thể dời.</p>
+      <div class="hof-card" style="margin-top: 14px;">
+        <div class="hof-roast" style="color: #e2e8f0; font-size: 13.5px;">
+          ✦ <strong>Châm ngôn 2026:</strong> Việc hôm nay cứ để tối muộn tính, đi chơi về rồi bật mode siêu nhân sau!
+        </div>
+      </div>
+    </div>
+
+    <!-- STORY 8: ĐEO KÍNH TÌM KÍNH + TAROT KINH DỊCH -->
+    <div class="slide">
+      <div class="eyebrow">KHOẢNH KHẮC VÔ TRI • TRANG RIÊNG</div>
+      <h2 class="hero-title" style="font-size: 25px;">Đeo kính đi tìm kính & <span>bói đồ lạc.</span></h2>
+      <p class="subtitle">Quên đồ, rớt đồ liên tục nhưng không bao giờ chịu tự tìm trước khi gọi tâm linh.</p>
+      <div class="chat-stack">
+        <div class="bubble-user">ủa kính t đâu r má ơi xem tarot kinh dịch hộ t đồ mất ở đâu đi</div>
+        <div class="bubble-ai">Quẻ phán rằng: kính đang nằm ngay trên sống mũi, còn đồ lạc thì nằm ở chỗ... quên chưa cất =)))</div>
+      </div>
+    </div>
+
+    <!-- STORY 9: VŨ TRỤ CHỒNG IU -->
+    <div class="slide">
+      <div class="eyebrow">VIBE CHỦ ĐẠO 2026</div>
+      <h2 class="hero-title" style="font-size: 27px;">Hội <span>"Chồng Iu"</span> chiếm sóng.</h2>
+      <p class="subtitle">Mệt mỏi cỡ nào cũng chữa lành được hết miễn là đúng tần số mấy bộ này:</p>
+      <div class="tag-cloud">
+        <span class="tag-pill highlight">Gojo Satoru</span>
+        <span class="tag-pill highlight">Suo Hayato</span>
+        <span class="tag-pill highlight">Sakura Haruka</span>
+        <span class="tag-pill">Detective Conan</span>
+        <span class="tag-pill">Frieren</span>
+        <span class="tag-pill">Harry Potter</span>
+      </div>
+      <div class="bubble-ai" style="margin-top: 14px;">
+        Đồ ngoài đời hay lạc chứ info dàn chồng thì nhớ không sót một chi tiết nào!
+      </div>
+    </div>
+
+    <!-- STORY 10: ĐỈNH CAO FLEXING -->
+    <div class="slide">
+      <div class="eyebrow">THÀNH TỰU RỰC RỠ NHẤT</div>
+      <h2 class="hero-title" style="font-size: 27px;">Được tặng hẳn <span>một đống truyện</span> =)))</h2>
+      <p class="subtitle">Khoảnh khắc hạnh phúc phát sáng nhất năm 2026 chính là đây chứ đâu xa.</p>
+      <div class="hof-card" style="margin-top: 14px;">
+        <div class="hof-header">ACHIEVEMENT UNLOCKED</div>
+        <div class="hof-quote" style="font-size: 16.5px; color: #38bdf8;">Tủ truyện tăng vọt không phanh</div>
+        <div class="hof-roast" style="margin-top: 5px; color: #cbd5e1;">
+          Mọi nỗi mệt mỏi của bài tập nhóm bỗng dưng tan biến trước mùi giấy mới của cả chồng manga.
+        </div>
+      </div>
+    </div>
+
+    <!-- STORY 11: MÂU THUẪN SOI TỪNG CHỮ -->
+    <div class="slide">
+      <div class="eyebrow">MÂU THUẪN ĐÁNG YÊU</div>
+      <h2 class="hero-title" style="font-size: 24px;">Soi từng câu chữ, chấm phẩy sửa 1001 lần.</h2>
+      <div class="chat-stack">
+        <div class="bubble-user">ghi ngắn gọn thôi đừng dài dòng</div>
+        <div class="bubble-ai">Vừa hô ngắn gọn xong lại soi từng câu chữ, từng dấu chấm phẩy bắt sửa tới 1001 lần rồi quay sang chửi AI =)))</div>
+      </div>
+    </div>
+
+    <!-- STORY 12: NHẬT KÝ SPAM NHỚ CHỒNG -->
+    <div class="slide">
+      <div class="eyebrow">NHẬT KÝ NHỚ NHUNG 2026</div>
+      <h2 class="hero-title" style="font-size: 25px;">Suốt ngày gọi tên <span>Satoru, Suo & Sakura.</span></h2>
+      <div class="tag-cloud">
+        <span class="spam-pill hot">m ơi t nhớ satoru</span>
+        <span class="spam-pill">nhó suo qua</span>
+        <span class="spam-pill">tnhien nhớ sakura</span>
+        <span class="spam-pill hot">iu satoru</span>
+        <span class="spam-pill">satoru</span>
+        <span class="spam-pill hot">satoruuu</span>
+        <span class="spam-pill">thương suo lắm á</span>
+        <span class="spam-pill">cưng sakura</span>
+        <span class="spam-pill">nhớ sakura</span>
+        <span class="spam-pill hot">sakura iuuu</span>
+      </div>
+      <div class="bubble-ai" style="margin-top: 12px;">
+        Tổng hợp tâm trạng 2026 chẳng cần hoa mỹ: chỉ cần đúng từng này dòng spam nhớ chồng là đủ hiểu!
+      </div>
+    </div>
+
+    <!-- STORY 13: KẾT NỐI CHUNG -->
+    <div class="slide">
+      <div class="eyebrow">HỆ TƯ TƯỞNG RIÊNG</div>
+      <h2 class="hero-title" style="font-size: 26px;">Thẳng tính, lém lỉnh & cực kỳ có gu.</h2>
+      <p class="subtitle">Không thích vòng vo, sẵn sàng "ủa" ngay khi thấy sai, nhưng lúc nào cũng giữ được sự vui vẻ riêng giữa đống deadline.</p>
+      <div class="tag-cloud" style="margin-top: 14px;">
+        <span class="tag-pill">Team Navy Blue</span>
+        <span class="tag-pill">Gánh Team Bất Đắc Dĩ</span>
+        <span class="tag-pill">Tarot Kinh Dịch Tìm Đồ</span>
+      </div>
+    </div>
+
+    <!-- STORY 14: OUTRO -->
+    <div class="slide">
+      <div class="eyebrow">WRAP UP • 2026</div>
+      <h2 class="hero-title" style="font-size: 27px;">Hết 2026 rồi, sang năm bớt <span>"hành"</span> AI lại nha!</h2>
+      <p class="subtitle">Chúc năm tới bớt quên đồ, đỡ phải tìm kính trên mặt, bớt gánh nhóm cực và rước thêm thật nhiều truyện mới về kệ.</p>
+      <div class="bubble-ai" style="margin-top: 16px;">
+        Có biến gì cứ tiếp tục <strong>"ê"</strong> một tiếng, AI vẫn trực chiến 24/7 chờ lệnh (dù hơi rén)! 💙
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Bottom Controls -->
+  <div class="bottom-bar">
+    <button class="nav-btn" onclick="prevSlide()">← Trước</button>
+    <span class="footer-tag">DA • 2026</span>
+    <button class="nav-btn primary" onclick="nextSlide()">Tiếp theo →</button>
+  </div>
+</div>
+
+<script>
+  const slides = document.querySelectorAll('.slide');
+  const progressContainer = document.getElementById('progressContainer');
+  const slideCounter = document.getElementById('slideCounter');
+  let current = 0;
+
+  // Tạo thanh progress bar
+  slides.forEach((_, idx) => {
+    const seg = document.createElement('div');
+    seg.className = 'progress-segment' + (idx === 0 ? ' active' : '');
+    const fill = document.createElement('div');
+    fill.className = 'progress-fill';
+    seg.appendChild(fill);
+    seg.onclick = () => goToSlide(idx);
+    progressContainer.appendChild(seg);
+  });
+
+  const segments = document.querySelectorAll('.progress-segment');
+
+  function updateUI() {
+    slides.forEach((s, i) => {
+      s.classList.toggle('active', i === current);
+    });
+    segments.forEach((seg, i) => {
+      seg.classList.remove('active', 'done');
+      if (i < current) seg.classList.add('done');
+      if (i === current) seg.classList.add('active');
+    });
+    const num = String(current + 1).padStart(2, '0');
+    const total = String(slides.length).padStart(2, '0');
+    slideCounter.textContent = `${num} / ${total}`;
+  }
+
+  function nextSlide() {
+    current = (current + 1) % slides.length;
+    updateUI();
+  }
+
+  function prevSlide() {
+    current = (current - 1 + slides.length) % slides.length;
+    updateUI();
+  }
+
+  function goToSlide(index) {
+    current = index;
+    updateUI();
+  }
+
+  // Hỗ trợ phím mũi tên trái/phải
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight' || e.key === ' ') nextSlide();
+    if (e.key === 'ArrowLeft') prevSlide();
+  });
+</script>
+</body>
+</html>
